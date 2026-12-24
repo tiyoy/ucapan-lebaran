@@ -147,29 +147,39 @@ function updateResponsiveLayout() {
   // Skala kartu tertutup (300x400 + margin bevel 3D)
   const closedScale = Math.min(1.15, availW / 320, availH / 420);
 
-  // Sudut rotasi adaptif saat terbuka agar tetap lega di layar sempit/pendek
-  let rotateDeg = 15;
-  if (vw < 560 || vh < 460) {
-    rotateDeg = 0;
-  } else if (vw < 820 || vh < 620) {
-    rotateDeg = 8;
-  }
+  // Pada layar HP potret (< 560px), fokuskan halaman kanan (isi teks) agar tetap besar & jelas;
+  // lembar kiri (inside.svg) dibiarkan terpotong ke kiri layar tanpa memunculkan scroll.
+  const isMobilePortrait = vw < 560;
 
-  const rad = (rotateDeg * Math.PI) / 180;
-  // Lebar & tinggi bentangan terbuka termasuk proyeksi perspektif sisi kiri yang mendekat ke kamera
-  const spreadW = 564;
-  const spreadH = 446;
-  const rotW = spreadW * Math.cos(rad) + spreadH * Math.sin(rad);
-  const rotH = spreadW * Math.sin(rad) + spreadH * Math.cos(rad);
-  // Sedikit kompensasi perspektif agar sudut tidak pernah terpotong
-  const openScale = Math.min(1.15, availW / (rotW * 1.02), availH / (rotH * 1.02));
+  let rotateDeg = 15;
+  let openScale;
+  let openShiftX = '124px';
+
+  if (isMobilePortrait) {
+    rotateDeg = 0;
+    openShiftX = '0px';
+    openScale = Math.min(1.2, availW / 316, availH / 416);
+  } else {
+    if (vh < 460) {
+      rotateDeg = 0;
+    } else if (vw < 820 || vh < 620) {
+      rotateDeg = 8;
+    }
+    const rad = (rotateDeg * Math.PI) / 180;
+    // Lebar & tinggi bentangan terbuka termasuk proyeksi perspektif sisi kiri yang mendekat ke kamera
+    const spreadW = 564;
+    const spreadH = 446;
+    const rotW = spreadW * Math.cos(rad) + spreadH * Math.sin(rad);
+    const rotH = spreadW * Math.sin(rad) + spreadH * Math.cos(rad);
+    openScale = Math.min(1.15, availW / (rotW * 1.02), availH / (rotH * 1.02));
+  }
 
   const root = document.documentElement.style;
   root.setProperty('--bottom-reserve', `${bottomReserve.toFixed(1)}px`);
   root.setProperty('--closed-scale', closedScale.toFixed(4));
   root.setProperty('--open-scale', openScale.toFixed(4));
   root.setProperty('--open-rotate', `${rotateDeg}deg`);
-  root.setProperty('--open-shift-x', '124px');
+  root.setProperty('--open-shift-x', openShiftX);
 }
 
 function applyPersonalization() {
