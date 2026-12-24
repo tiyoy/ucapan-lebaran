@@ -232,13 +232,13 @@ async function shareViaDevice() {
   const url = buildShareUrl(from, to);
   const year = getHijriYear();
   const title = `Selamat Hari Raya Idul Fitri ${year} H`;
-  let text = `Selamat Hari Raya Idul Fitri ${year} H, mohon maaf lahir dan batin.`;
+  let text = `Assalamualaikum, Selamat Hari Raya Idul Fitri ${year} H, mohon maaf lahir dan batin.`;
   if (to && from) {
-    text = `Halo ${to}, ada kartu ucapan Idul Fitri ${year} H dari ${from}!`;
+    text = `Assalamualaikum ${to}, ada kartu ucapan Idul Fitri ${year} H dari ${from}!`;
   } else if (to) {
-    text = `Halo ${to}, ada kartu ucapan Idul Fitri ${year} H untukmu!`;
+    text = `Assalamualaikum ${to}, ada kartu ucapan Idul Fitri ${year} H untukmu!`;
   } else if (from) {
-    text = `Ada kartu ucapan Idul Fitri ${year} H dari ${from}!`;
+    text = `Assalamualaikum, ada kartu ucapan Idul Fitri ${year} H dari ${from}!`;
   }
 
   try {
