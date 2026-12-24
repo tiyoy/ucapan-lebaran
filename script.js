@@ -34,7 +34,7 @@ const quotes = [
     "Seperti bulan yang kembali terang,",
     "semoga hati kita kembali bersih",
     "dan penuh keberkahan.",
-    "Selamat Idul Fitri 1 Syawal."
+    `Selamat Idul Fitri 1 Syawal ${getHijriYear()} H.`
   ],
   [
     "Takbir berkumandang membawa kemenangan,",
@@ -70,6 +70,9 @@ const coverYearEl = document.getElementById('cover-year');
 const coverYearSvg = document.getElementById('cover-year-svg');
 const recipientEl = document.getElementById('recipient-name');
 const senderEl = document.getElementById('sender-name');
+const greetingLine = document.getElementById('greeting-line');
+const closingLine = document.getElementById('closing-line');
+const signatureLine = document.getElementById('signature-line');
 const quoteEl = document.getElementById('quote');
 const shuffleBtn = document.getElementById('shuffle');
 const music = document.getElementById('music');
@@ -249,20 +252,170 @@ async function shareViaDevice() {
 }
 
 let lastQuote = -1;
+let writeTimers = [];
+let writeSteps = [];
 
-function showRandomQuote() {
+function cancelWriting() {
+  writeTimers.forEach(id => clearTimeout(id));
+  writeTimers = [];
+  writeSteps.forEach(({ el }) => el.classList.remove('is-current'));
+}
+
+function resetWriting() {
+  cancelWriting();
+  writeSteps.forEach(({ el }) => {
+    el.classList.remove('is-visible', 'is-current');
+  });
+}
+
+function showAllWritten() {
+  cancelWriting();
+  writeSteps.forEach(({ el }) => {
+    el.classList.add('is-visible');
+    el.classList.remove('is-current');
+  });
+}
+
+function getCharDelay(ch) {
+  if (ch === '.' || ch === '!' || ch === '?') return 320;
+  if (ch === ',' || ch === ';') return 220;
+  return 75;
+}
+
+function appendCharSpans(parent, text, steps, linePause = 0) {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  words.forEach((word, wIdx) => {
+    if (wIdx > 0) {
+      const space = document.createElement('span');
+      space.className = 'write-char';
+      space.textContent = ' ';
+      parent.appendChild(space);
+      steps.push({ el: space, delay: 45, cursor: true });
+    }
+    const group = document.createElement('span');
+    group.className = 'write-word-group';
+    const chars = Array.from(word);
+    chars.forEach((ch, cIdx) => {
+      const span = document.createElement('span');
+      span.className = 'write-char';
+      span.textContent = ch;
+      group.appendChild(span);
+      const isLastOfLine = wIdx === words.length - 1 && cIdx === chars.length - 1;
+      const delay = isLastOfLine && linePause ? linePause : getCharDelay(ch);
+      steps.push({ el: span, delay, cursor: true });
+    });
+    parent.appendChild(group);
+  });
+}
+
+function buildWritableContent(quoteLines) {
+  const steps = [];
+  const recipient = getRecipientName() || DEFAULT_RECIPIENT;
+  const sender = getSenderName() || DEFAULT_SENDER;
+
+  if (greetingLine) {
+    greetingLine.innerHTML = '';
+    appendCharSpans(greetingLine, 'Dear', steps, 55);
+    const space = document.createElement('span');
+    space.className = 'write-char';
+    space.textContent = ' ';
+    greetingLine.appendChild(space);
+    steps.push({ el: space, delay: 45, cursor: true });
+
+    const recHolder = document.createElement('span');
+    recHolder.id = 'recipient-name';
+    greetingLine.appendChild(recHolder);
+    appendCharSpans(recHolder, `${recipient},`, steps, 480);
+  }
+
+  if (quoteEl) {
+    quoteEl.innerHTML = '';
+    quoteLines.forEach((line, lineIdx) => {
+      const p = document.createElement('p');
+      const isLastLine = lineIdx === quoteLines.length - 1;
+      appendCharSpans(p, line, steps, isLastLine ? 520 : 420);
+      quoteEl.appendChild(p);
+    });
+  }
+
+  if (closingLine) {
+    closingLine.innerHTML = '';
+    appendCharSpans(closingLine, 'Dari teman baikmu!', steps, 400);
+  }
+
+  if (signatureLine) {
+    const stars = signatureLine.querySelectorAll('.sig-star');
+    const leftStar = stars[0];
+    const rightStar = stars[1];
+    const holder = document.getElementById('sender-name') || document.createElement('span');
+    holder.id = 'sender-name';
+    holder.innerHTML = '';
+
+    if (leftStar) {
+      leftStar.classList.add('write-char');
+      leftStar.classList.remove('is-visible', 'is-current');
+      steps.push({ el: leftStar, delay: 240, cursor: false });
+    }
+    appendCharSpans(holder, sender, steps, 220);
+    if (rightStar) {
+      rightStar.classList.add('write-char');
+      rightStar.classList.remove('is-visible', 'is-current');
+      steps.push({ el: rightStar, delay: 260, cursor: false });
+    }
+  }
+
+  writeSteps = steps;
+}
+
+function startWriting(initialDelay = 450) {
+  cancelWriting();
+  if (!writeSteps.length) return;
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) {
+    showAllWritten();
+    return;
+  }
+
+  resetWriting();
+  let elapsed = initialDelay;
+  let prevCursorEl = null;
+
+  writeSteps.forEach((step, idx) => {
+    const isLast = idx === writeSteps.length - 1;
+    const prevEl = prevCursorEl;
+    const tId = setTimeout(() => {
+      if (prevEl) prevEl.classList.remove('is-current');
+      step.el.classList.add('is-visible');
+      if (!isLast && step.cursor) {
+        step.el.classList.add('is-current');
+      }
+    }, elapsed);
+    writeTimers.push(tId);
+    if (step.cursor) prevCursorEl = step.el;
+    elapsed += step.delay;
+  });
+
+  // Hapus kursor di akhir setelah tanda tangan selesai ditulis
+  const doneId = setTimeout(() => {
+    writeSteps.forEach(({ el }) => el.classList.remove('is-current'));
+  }, elapsed);
+  writeTimers.push(doneId);
+}
+
+function showRandomQuote(animate = false) {
   let index;
   do {
     index = Math.floor(Math.random() * quotes.length);
   } while (quotes.length > 1 && index === lastQuote);
   lastQuote = index;
 
-  quoteEl.innerHTML = '';
-  quotes[index].forEach(line => {
-    const p = document.createElement('p');
-    p.textContent = line;
-    quoteEl.appendChild(p);
-  });
+  buildWritableContent(quotes[index]);
+  if (animate && card.classList.contains('open')) {
+    startWriting(80);
+  } else if (card.classList.contains('open')) {
+    showAllWritten();
+  }
 }
 
 function playMusicImmediately() {
@@ -277,17 +430,20 @@ function toggleBook() {
   const isOpening = !card.classList.contains('open');
   if (isOpening) {
     playMusicImmediately();
-  } else if (music) {
-    music.pause();
+    card.classList.add('open');
+    startWriting(480);
+  } else {
+    if (music) music.pause();
+    card.classList.remove('open');
+    resetWriting();
   }
-  card.classList.toggle('open');
 }
 
 card.addEventListener('click', toggleBook);
 
 shuffleBtn.addEventListener('click', e => {
   e.stopPropagation();
-  showRandomQuote();
+  showRandomQuote(true);
 });
 
 if (openShareBtn) {
