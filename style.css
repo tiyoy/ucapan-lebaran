@@ -72,48 +72,82 @@ h4 {
 	height: 100%;
 	position: relative;
 	transform-origin: left;
-	transition: .7s;
+	transform-style: preserve-3d;
+	transition: transform .7s ease;
+}
+
+.card .front,
+.card .bark {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	background: #BAC1BA;
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+}
+
+.card .front {
+	transform: translateZ(1px);
 }
 
 .card .bark {
-	position: absolute;
-	background: #e0e1dc;
-	width: 100%;
-	height: 100%;
-	opacity: 0;
-	z-index: 2;
-	transform: scaleX(-1);
-	transition: .7s;
+	transform: rotateY(180deg) translateZ(1px);
 }
 
 .card .imgBox img {
-	min-width: 250px;
-	max-height: 400px;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 }
 
 .card.open .imgBox {
 	transform: rotateY(-135deg);
 }
 
-.card.open .bark {
-	opacity: 1;
-	transition: .6s;
-  box-shadow: 300px 200px 100px rgba(0, 0, 0, .4) inset;
+.cover-title {
+	position: absolute;
+	top: 256px;
+	left: 0;
+	width: 300px;
+	height: 44px;
+	pointer-events: none;
+	overflow: visible;
+}
+
+.cover-title-text {
+	font-family: 'Lilita One', 'Arial Black', Impact, sans-serif;
+	font-size: 27px;
+	letter-spacing: 0.6px;
+	fill: url(#titleGrad);
+	stroke: #2F7D0A;
+	stroke-width: 2.4px;
+	stroke-linejoin: round;
+	paint-order: stroke fill;
+	filter: drop-shadow(0 1px 0 #2F7D0A) drop-shadow(0 2px 0 #1F5B05);
 }
 
 .cover-year {
 	position: absolute;
-	top: 300px;
+	top: 298px;
 	left: 0;
 	width: 300px;
 	height: 56px;
 	pointer-events: none;
 	overflow: visible;
-	transition: opacity .3s;
 }
 
-.card.open .cover-year {
-	opacity: 0;
+.cover-hint {
+	position: absolute;
+	bottom: 12px;
+	left: 12px;
+	font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	font-size: 12px;
+	font-style: italic;
+	color: #164053;
+	letter-spacing: 0.2px;
+	pointer-events: none;
 }
 
 .cover-year-text {
