@@ -65,6 +65,7 @@ const quotes = [
 ];
 
 const card = document.getElementById('card');
+const detailsHeader = document.getElementById('details-header');
 const yearEl = document.getElementById('hijri-year');
 const coverYearEl = document.getElementById('cover-year');
 const coverYearSvg = document.getElementById('cover-year-svg');
@@ -323,6 +324,7 @@ function cancelWriting() {
 
 function resetWriting() {
   cancelWriting();
+  if (detailsHeader) detailsHeader.classList.remove('is-visible');
   writeSteps.forEach(({ el }) => {
     el.classList.remove('is-visible', 'is-current');
   });
@@ -334,6 +336,7 @@ function showAllWritten() {
     el.classList.add('is-visible');
     el.classList.remove('is-current');
   });
+  if (detailsHeader) detailsHeader.classList.add('is-visible');
 }
 
 function getCharDelay(ch) {
@@ -456,9 +459,11 @@ function startWriting(initialDelay = 450) {
     elapsed += step.delay;
   });
 
-  // Hapus kursor di akhir setelah tanda tangan selesai ditulis
+  // Hapus kursor di akhir setelah tanda tangan selesai ditulis,
+  // lalu tampilkan judul & tahun Hijriah secara smooth fade-in.
   const doneId = setTimeout(() => {
     writeSteps.forEach(({ el }) => el.classList.remove('is-current'));
+    if (detailsHeader) detailsHeader.classList.add('is-visible');
   }, elapsed);
   writeTimers.push(doneId);
 }

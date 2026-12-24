@@ -205,6 +205,21 @@ h4 {
 	margin-top: 42px;
 }
 
+.details-header h4 {
+	opacity: 0;
+	transform: translateY(-6px);
+	transition: opacity 1s ease, transform 1s ease;
+}
+
+.details-header.is-visible h4 {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.details-header.is-visible .margin {
+	transition-delay: 0.2s;
+}
+
 .card .details h4 {
 	text-align: center;
 	line-height: 1.05;
