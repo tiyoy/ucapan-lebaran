@@ -50,7 +50,7 @@
     </p>
     <p class="text-right signature">
       <svg class="sig-star" viewBox="-7 -7 14 14" aria-hidden="true"><path d="M 0 -6 Q 0.7 -1.3 5.8 0 Q 0.7 1.3 0 6 Q -0.7 1.3 -5.8 0 Q -0.7 -1.3 0 -6 Z" fill="#1BBC9B" stroke="#013243" stroke-width="0.7"/></svg>
-      <span>Cecep Maulana</span>
+      <span id="sender-name">Cecep Maulana</span>
       <svg class="sig-star" viewBox="-7 -7 14 14" aria-hidden="true"><path d="M 0 -6 Q 0.7 -1.3 5.8 0 Q 0.7 1.3 0 6 Q -0.7 1.3 -5.8 0 Q -0.7 -1.3 0 -6 Z" fill="#1BBC9B" stroke="#013243" stroke-width="0.7"/></svg>
     </p>
     <button type="button" class="shuffle" id="shuffle">Ganti Quote</button>
@@ -63,8 +63,10 @@
   <div class="share-dialog">
     <button type="button" class="share-close" id="close-share" aria-label="Tutup">&times;</button>
     <h3 class="share-title" id="share-title">Bagikan Kartu</h3>
-    <label class="share-label" for="share-name">Nama penerima</label>
-    <input type="text" id="share-name" class="share-input" placeholder="Contoh: Budi" autocomplete="off" maxlength="40">
+    <label class="share-label" for="share-from">Nama pengirim (dari)</label>
+    <input type="text" id="share-from" class="share-input" placeholder="Contoh: Cecep Maulana" autocomplete="off" maxlength="40">
+    <label class="share-label" for="share-to">Nama penerima (kepada)</label>
+    <input type="text" id="share-to" class="share-input" placeholder="Contoh: Budi" autocomplete="off" maxlength="40">
     <label class="share-label" for="share-link">Link kartu</label>
     <input type="text" id="share-link" class="share-input share-link" readonly>
     <div class="share-actions">

@@ -69,6 +69,7 @@ const yearEl = document.getElementById('hijri-year');
 const coverYearEl = document.getElementById('cover-year');
 const coverYearSvg = document.getElementById('cover-year-svg');
 const recipientEl = document.getElementById('recipient-name');
+const senderEl = document.getElementById('sender-name');
 const quoteEl = document.getElementById('quote');
 const shuffleBtn = document.getElementById('shuffle');
 const music = document.getElementById('music');
@@ -76,20 +77,40 @@ const music = document.getElementById('music');
 const openShareBtn = document.getElementById('open-share');
 const shareModal = document.getElementById('share-modal');
 const closeShareBtn = document.getElementById('close-share');
-const shareNameInput = document.getElementById('share-name');
+const shareFromInput = document.getElementById('share-from');
+const shareToInput = document.getElementById('share-to');
 const shareLinkInput = document.getElementById('share-link');
 const copyLinkBtn = document.getElementById('copy-link');
 const nativeShareBtn = document.getElementById('native-share');
 const shareFeedback = document.getElementById('share-feedback');
 
-function getRecipientName() {
+const SENDER_PARAMS = ['dari', 'nama', 'from'];
+const RECIPIENT_PARAMS = ['kepada', 'to', 'name'];
+const ALL_PERSONAL_PARAMS = [...SENDER_PARAMS, ...RECIPIENT_PARAMS];
+const DEFAULT_SENDER = 'Cecep Maulana';
+const DEFAULT_RECIPIENT = 'my friend';
+
+function getFirstParam(keys) {
   const params = new URLSearchParams(window.location.search);
-  const raw = params.get('name');
-  return raw ? raw.trim().slice(0, 40) : '';
+  for (const key of keys) {
+    const raw = params.get(key);
+    if (raw && raw.trim()) {
+      return raw.trim().slice(0, 40);
+    }
+  }
+  return '';
+}
+
+function getSenderName() {
+  return getFirstParam(SENDER_PARAMS);
+}
+
+function getRecipientName() {
+  return getFirstParam(RECIPIENT_PARAMS);
 }
 
 function isSharedLink() {
-  return getRecipientName().length > 0;
+  return getSenderName().length > 0 || getRecipientName().length > 0;
 }
 
 function applySharedMode() {
@@ -103,42 +124,53 @@ function applySharedMode() {
   return shared;
 }
 
-function applyRecipientName() {
-  const name = getRecipientName();
+function applyPersonalization() {
+  const recipient = getRecipientName();
+  const sender = getSenderName();
   if (recipientEl) {
-    recipientEl.textContent = name || 'my friend';
+    recipientEl.textContent = recipient || DEFAULT_RECIPIENT;
   }
-  return name;
+  if (senderEl) {
+    senderEl.textContent = sender || DEFAULT_SENDER;
+  }
+  return { recipient, sender };
 }
 
 function updateHijriYear() {
   const year = getHijriYear();
-  const name = getRecipientName();
+  const recipient = getRecipientName();
+  const sender = getSenderName();
   yearEl.textContent = `(${year} H)`;
   coverYearEl.textContent = `${year} H`;
   if (coverYearSvg) {
     coverYearSvg.setAttribute('aria-label', `${year} H`);
   }
-  document.title = name
-    ? `Selamat Hari Raya Idul Fitri ${year} H untuk ${name}`
-    : `Selamat Hari Raya Idul Fitri ${year} H`;
+  let title = `Selamat Hari Raya Idul Fitri ${year} H`;
+  if (recipient) title += ` untuk ${recipient}`;
+  if (sender) title += ` dari ${sender}`;
+  document.title = title;
 }
 
-function buildShareUrl(name) {
+function buildShareUrl(from, to) {
   const url = new URL(window.location.href);
   url.hash = '';
-  const trimmed = name.trim();
-  if (trimmed) {
-    url.searchParams.set('name', trimmed);
-  } else {
-    url.searchParams.delete('name');
+  ALL_PERSONAL_PARAMS.forEach(key => url.searchParams.delete(key));
+  const cleanFrom = (from || '').trim().slice(0, 40);
+  const cleanTo = (to || '').trim().slice(0, 40);
+  if (cleanFrom) {
+    url.searchParams.set('dari', cleanFrom);
+  }
+  if (cleanTo) {
+    url.searchParams.set('kepada', cleanTo);
   }
   return url.toString();
 }
 
 function updateShareLink() {
-  if (shareLinkInput && shareNameInput) {
-    shareLinkInput.value = buildShareUrl(shareNameInput.value);
+  if (shareLinkInput) {
+    const fromVal = shareFromInput ? shareFromInput.value : '';
+    const toVal = shareToInput ? shareToInput.value : '';
+    shareLinkInput.value = buildShareUrl(fromVal, toVal);
   }
 }
 
@@ -149,14 +181,17 @@ function showShareFeedback(msg) {
 
 function openShareModal() {
   if (!shareModal) return;
-  if (shareNameInput && !shareNameInput.value) {
-    shareNameInput.value = getRecipientName();
+  if (shareFromInput && !shareFromInput.value) {
+    shareFromInput.value = getSenderName();
+  }
+  if (shareToInput && !shareToInput.value) {
+    shareToInput.value = getRecipientName();
   }
   updateShareLink();
   showShareFeedback('');
   shareModal.hidden = false;
-  if (shareNameInput) {
-    shareNameInput.focus();
+  if (shareFromInput) {
+    shareFromInput.focus();
   }
 }
 
@@ -166,7 +201,7 @@ function closeShareModal() {
 }
 
 async function copyShareLink() {
-  const url = shareLinkInput ? shareLinkInput.value : buildShareUrl('');
+  const url = shareLinkInput ? shareLinkInput.value : buildShareUrl('', '');
   let copied = false;
   try {
     if (navigator.clipboard && window.isSecureContext) {
@@ -189,13 +224,19 @@ async function copyShareLink() {
 }
 
 async function shareViaDevice() {
-  const name = shareNameInput ? shareNameInput.value.trim() : '';
-  const url = buildShareUrl(name);
+  const from = shareFromInput ? shareFromInput.value.trim().slice(0, 40) : '';
+  const to = shareToInput ? shareToInput.value.trim().slice(0, 40) : '';
+  const url = buildShareUrl(from, to);
   const year = getHijriYear();
   const title = `Selamat Hari Raya Idul Fitri ${year} H`;
-  const text = name
-    ? `Halo ${name}, ada kartu ucapan Idul Fitri ${year} H untukmu!`
-    : `Selamat Hari Raya Idul Fitri ${year} H, mohon maaf lahir dan batin.`;
+  let text = `Selamat Hari Raya Idul Fitri ${year} H, mohon maaf lahir dan batin.`;
+  if (to && from) {
+    text = `Halo ${to}, ada kartu ucapan Idul Fitri ${year} H dari ${from}!`;
+  } else if (to) {
+    text = `Halo ${to}, ada kartu ucapan Idul Fitri ${year} H untukmu!`;
+  } else if (from) {
+    text = `Ada kartu ucapan Idul Fitri ${year} H dari ${from}!`;
+  }
 
   try {
     await navigator.share({ title, text, url });
@@ -266,12 +307,14 @@ if (shareModal) {
   });
 }
 
-if (shareNameInput) {
-  shareNameInput.addEventListener('input', () => {
-    updateShareLink();
-    showShareFeedback('');
-  });
-}
+[shareFromInput, shareToInput].forEach(input => {
+  if (input) {
+    input.addEventListener('input', () => {
+      updateShareLink();
+      showShareFeedback('');
+    });
+  }
+});
 
 if (shareLinkInput) {
   shareLinkInput.addEventListener('click', () => {
@@ -295,7 +338,7 @@ document.addEventListener('keydown', e => {
 });
 
 applySharedMode();
-applyRecipientName();
+applyPersonalization();
 updateHijriYear();
 showRandomQuote();
 updateShareLink();
