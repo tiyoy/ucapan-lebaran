@@ -1,50 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" href="style.css">
-  <title>Selamat Idul Fitri 1442H</title>
+  <title>Selamat Idul Fitri</title>
 </head>
-<div class="card">
+<body>
+<div class="card" id="card">
   <div class="imgBox">
-    <Sediv class="bark">
-      <img src="inside.png">
-    </Sediv>
-    <img src="cover.png">
+    <div class="bark">
+      <img src="inside.svg" alt="Pemuda tanpa masker">
+    </div>
+    <img src="cover.png" alt="Sampul ucapan Idul Fitri">
+    <svg class="cover-year" id="cover-year-svg" viewBox="0 0 300 56" role="img" aria-label="Tahun Hijriah">
+      <defs>
+        <linearGradient id="yearGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E6FD39"/>
+          <stop offset="55%" stop-color="#C8DE2E"/>
+          <stop offset="100%" stop-color="#AEBE25"/>
+        </linearGradient>
+      </defs>
+      <text class="cover-year-text" id="cover-year" x="150" y="38" text-anchor="middle"></text>
+    </svg>
   </div>
   <div class="details">
-    <h4 class="color1">Selamat Idul Fitri </h2>
-    <h4 class="color2 margin">(2022)</h3>
+    <h4 class="color1">Selamat Idul Fitri</h4>
+    <h4 class="color2 margin" id="hijri-year">H</h4>
     <p>
-      Dear my friend,
+      Dear <span id="recipient-name">my friend</span>,
     </p>
-    <!-- Tulis bait awal di sini -->
-    <p>
-      Mata bisa salah melihat,
-    </p>
-    <p>
-      telinga bisa salah mendengar,
-    </p>
-    <p>
-      mulut bisa salah berbicara,
-    </p>
-    <p>
-      hati dapat salah sangka.
-    </p>
-    <p>
-      Maka, maafkanlah atas segala kesalahan
-    </p>
-    <p>
-      baik yang disengaja
-    </p>
-    <p>
-      maupun yang tak disengaja.
-    </p>
-    <!-- Tulis bait akhir di sini -->
+    <div id="quote"></div>
     <p class="text-right">
       Dari teman baikmu!
     </p>
-    <!-- Tulis tertanda di sini -->
     <p class="text-right">
-       ♥ Cecep Maulana ♥
+      ♥ Cecep Maulana ♥
     </p>
+    <button type="button" class="shuffle" id="shuffle">Ganti Quote</button>
   </div>
 </div>
+
+<button type="button" class="share-trigger" id="open-share">Bagikan Kartu</button>
+
+<div class="share-modal" id="share-modal" hidden role="dialog" aria-modal="true" aria-labelledby="share-title">
+  <div class="share-dialog">
+    <button type="button" class="share-close" id="close-share" aria-label="Tutup">&times;</button>
+    <h3 class="share-title" id="share-title">Bagikan Kartu</h3>
+    <label class="share-label" for="share-name">Nama penerima</label>
+    <input type="text" id="share-name" class="share-input" placeholder="Contoh: Budi" autocomplete="off" maxlength="40">
+    <label class="share-label" for="share-link">Link kartu</label>
+    <input type="text" id="share-link" class="share-input share-link" readonly>
+    <div class="share-actions">
+      <button type="button" class="share-btn share-btn-primary" id="copy-link">Salin Link</button>
+      <button type="button" class="share-btn share-btn-secondary" id="native-share" hidden>Bagikan</button>
+    </div>
+    <p class="share-feedback" id="share-feedback" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<audio id="music" src="takbiran.mp3" loop preload="auto" playsinline></audio>
+<script src="script.js"></script>
+</body>
+</html>
