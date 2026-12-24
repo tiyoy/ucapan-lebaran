@@ -496,3 +496,14 @@ body.shared-view .share-trigger,
 body.shared-view .share-modal {
 	display: none !important;
 }
+
+@media (max-width: 640px) and (orientation: portrait) {
+	.card .details p {
+		transform: none;
+		padding: 0 12px 0 14px;
+	}
+	.card .details .shuffle {
+		transform: none;
+		margin: 14px 0 0 14px;
+	}
+}
