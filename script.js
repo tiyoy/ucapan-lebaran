@@ -88,6 +88,21 @@ function getRecipientName() {
   return raw ? raw.trim().slice(0, 40) : '';
 }
 
+function isSharedLink() {
+  return getRecipientName().length > 0;
+}
+
+function applySharedMode() {
+  const shared = isSharedLink();
+  document.body.classList.toggle('shared-view', shared);
+  if (shared) {
+    if (shuffleBtn) shuffleBtn.hidden = true;
+    if (openShareBtn) openShareBtn.hidden = true;
+    if (shareModal) shareModal.hidden = true;
+  }
+  return shared;
+}
+
 function applyRecipientName() {
   const name = getRecipientName();
   if (recipientEl) {
@@ -111,6 +126,7 @@ function updateHijriYear() {
 
 function buildShareUrl(name) {
   const url = new URL(window.location.href);
+  url.hash = '';
   const trimmed = name.trim();
   if (trimmed) {
     url.searchParams.set('name', trimmed);
@@ -278,6 +294,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
+applySharedMode();
 applyRecipientName();
 updateHijriYear();
 showRandomQuote();

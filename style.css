@@ -132,21 +132,29 @@ h4 {
 	position: absolute;
 	top: 0;
 	left: 0;
+	width: 100%;
 	box-sizing: border-box;
-	padding: 0 0 0 10px;
+	padding: 0 14px 0 10px;
 	z-index: -1;
-	margin-top: 70px;
-}
-
-.card .details p {
-	font-size: 15px;
-	line-height: 5px;
-	transform: rotate(-10deg);
-	padding: 0 0 0 20px;
+	margin-top: 42px;
 }
 
 .card .details h4 {
 	text-align: center;
+	line-height: 1.05;
+	margin: 4px 0;
+}
+
+.card .details .margin {
+	margin-bottom: 16px;
+}
+
+.card .details p {
+	font-size: 14px;
+	line-height: 1.3;
+	margin: 4px 0;
+	transform: rotate(-10deg);
+	padding: 0 6px 0 18px;
 }
 
 .text-right {
@@ -333,4 +341,10 @@ h4 {
 	font-size: 12px;
 	text-align: center;
 	color: #15846e;
+}
+
+body.shared-view .shuffle,
+body.shared-view .share-trigger,
+body.shared-view .share-modal {
+	display: none !important;
 }
