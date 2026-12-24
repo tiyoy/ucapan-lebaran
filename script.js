@@ -129,8 +129,9 @@ function applySharedMode() {
 }
 
 function updateResponsiveLayout() {
-  const vw = document.documentElement.clientWidth || window.innerWidth;
-  const vh = document.documentElement.clientHeight || window.innerHeight;
+  const vv = window.visualViewport;
+  const vw = Math.round(vv ? vv.width : (document.documentElement.clientWidth || window.innerWidth));
+  const vh = Math.round(vv ? vv.height : (document.documentElement.clientHeight || window.innerHeight));
   const isShared = document.body.classList.contains('shared-view');
 
   // Cadangkan ruang bawah untuk tombol "Bagikan Kartu" bila tampil
@@ -147,9 +148,12 @@ function updateResponsiveLayout() {
   // Skala kartu tertutup (300x400 + margin bevel 3D)
   const closedScale = Math.min(1.15, availW / 320, availH / 420);
 
-  // Pada layar HP potret (< 560px), fokuskan halaman kanan (isi teks) agar tetap besar & jelas;
+  // Skala satu halaman (300x400) untuk HP potret agar teks tetap besar & jelas
+  const mobileOpenScale = Math.min(1.25, availW / 312, availH / 412);
+
+  // Pada layar HP potret (lebar <= 640px & potret), fokuskan halaman kanan (isi teks);
   // lembar kiri (inside.svg) dibiarkan terpotong ke kiri layar tanpa memunculkan scroll.
-  const isMobilePortrait = vw < 560;
+  const isMobilePortrait = vw <= 640 && vh >= vw;
 
   let rotateDeg = 15;
   let openScale;
@@ -158,7 +162,7 @@ function updateResponsiveLayout() {
   if (isMobilePortrait) {
     rotateDeg = 0;
     openShiftX = '0px';
-    openScale = Math.min(1.2, availW / 316, availH / 416);
+    openScale = mobileOpenScale;
   } else {
     if (vh < 460) {
       rotateDeg = 0;
@@ -177,6 +181,7 @@ function updateResponsiveLayout() {
   const root = document.documentElement.style;
   root.setProperty('--bottom-reserve', `${bottomReserve.toFixed(1)}px`);
   root.setProperty('--closed-scale', closedScale.toFixed(4));
+  root.setProperty('--mobile-open-scale', mobileOpenScale.toFixed(4));
   root.setProperty('--open-scale', openScale.toFixed(4));
   root.setProperty('--open-rotate', `${rotateDeg}deg`);
   root.setProperty('--open-shift-x', openShiftX);
@@ -484,6 +489,7 @@ function playMusicImmediately() {
 function toggleBook() {
   const isOpening = !card.classList.contains('open');
   if (isOpening) {
+    updateResponsiveLayout();
     playMusicImmediately();
     card.classList.add('open');
     startWriting(480);
@@ -552,6 +558,9 @@ window.addEventListener('resize', updateResponsiveLayout);
 window.addEventListener('orientationchange', () => {
   setTimeout(updateResponsiveLayout, 80);
 });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', updateResponsiveLayout);
+}
 
 applySharedMode();
 applyPersonalization();

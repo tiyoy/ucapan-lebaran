@@ -10,7 +10,17 @@ body {
 	margin: 0px;
 	padding: 0px;
 	overflow: hidden;
+	overflow: clip;
 	overscroll-behavior: none;
+}
+
+.stage {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	overflow: clip;
 }
 
 body {
@@ -49,8 +59,16 @@ h4 {
 }
 
 .card.open {
-	transform: translate(-50%, -50%) perspective(2000px) rotate(var(--open-rotate, 15deg)) scale(var(--open-scale, 1)) translateX(var(--open-shift-x, 106px));
+	transform: translate(-50%, -50%) perspective(2000px) rotate(var(--open-rotate, 15deg)) scale(var(--open-scale, 1)) translateX(var(--open-shift-x, 124px));
 	box-shadow: inset 20px 0 50px rgba(0,0,0,.5), 0 10px 100px rgba(0,0,0,.5);
+}
+
+/* Pengaman khusus layar HP potret: teks halaman kanan selalu besar & terpusat,
+   lembar kiri dibiarkan terpotong ke kiri layar tanpa memicu zoom out / scroll. */
+@media (max-width: 640px) and (orientation: portrait) {
+	.card.open {
+		transform: translate(-50%, -50%) perspective(2000px) rotate(0deg) scale(var(--mobile-open-scale, 1.05));
+	}
 }
 
 .card:before {
