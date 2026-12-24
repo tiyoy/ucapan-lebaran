@@ -124,7 +124,52 @@ function applySharedMode() {
     if (openShareBtn) openShareBtn.hidden = true;
     if (shareModal) shareModal.hidden = true;
   }
+  updateResponsiveLayout();
   return shared;
+}
+
+function updateResponsiveLayout() {
+  const vw = document.documentElement.clientWidth || window.innerWidth;
+  const vh = document.documentElement.clientHeight || window.innerHeight;
+  const isShared = document.body.classList.contains('shared-view');
+
+  // Cadangkan ruang bawah untuk tombol "Bagikan Kartu" bila tampil
+  let bottomReserve = 0;
+  if (!isShared && openShareBtn) {
+    const btnHeight = openShareBtn.offsetHeight || 40;
+    const btnBottom = Math.min(24, Math.max(10, vh * 0.028));
+    bottomReserve = btnHeight + btnBottom + 10;
+  }
+
+  const availW = Math.max(160, vw - 24);
+  const availH = Math.max(160, vh - bottomReserve - 24);
+
+  // Skala kartu tertutup (300x400 + margin bevel 3D)
+  const closedScale = Math.min(1.15, availW / 320, availH / 420);
+
+  // Sudut rotasi adaptif saat terbuka agar tetap lega di layar sempit/pendek
+  let rotateDeg = 15;
+  if (vw < 560 || vh < 460) {
+    rotateDeg = 0;
+  } else if (vw < 820 || vh < 620) {
+    rotateDeg = 8;
+  }
+
+  const rad = (rotateDeg * Math.PI) / 180;
+  // Lebar & tinggi bentangan terbuka termasuk proyeksi perspektif sisi kiri yang mendekat ke kamera
+  const spreadW = 564;
+  const spreadH = 446;
+  const rotW = spreadW * Math.cos(rad) + spreadH * Math.sin(rad);
+  const rotH = spreadW * Math.sin(rad) + spreadH * Math.cos(rad);
+  // Sedikit kompensasi perspektif agar sudut tidak pernah terpotong
+  const openScale = Math.min(1.15, availW / (rotW * 1.02), availH / (rotH * 1.02));
+
+  const root = document.documentElement.style;
+  root.setProperty('--bottom-reserve', `${bottomReserve.toFixed(1)}px`);
+  root.setProperty('--closed-scale', closedScale.toFixed(4));
+  root.setProperty('--open-scale', openScale.toFixed(4));
+  root.setProperty('--open-rotate', `${rotateDeg}deg`);
+  root.setProperty('--open-shift-x', '124px');
 }
 
 function applyPersonalization() {
@@ -493,8 +538,14 @@ document.addEventListener('keydown', e => {
   }
 });
 
+window.addEventListener('resize', updateResponsiveLayout);
+window.addEventListener('orientationchange', () => {
+  setTimeout(updateResponsiveLayout, 80);
+});
+
 applySharedMode();
 applyPersonalization();
 updateHijriYear();
 showRandomQuote();
 updateShareLink();
+updateResponsiveLayout();
