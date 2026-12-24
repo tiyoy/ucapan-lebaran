@@ -108,24 +108,28 @@ h4 {
 
 .cover-title {
 	position: absolute;
-	top: 256px;
+	top: 234px;
 	left: 0;
 	width: 300px;
-	height: 44px;
+	height: 64px;
 	pointer-events: none;
 	overflow: visible;
 }
 
 .cover-title-text {
 	font-family: 'Lilita One', 'Arial Black', Impact, sans-serif;
-	font-size: 27px;
-	letter-spacing: 0.6px;
+	font-size: 24px;
+	letter-spacing: 0.5px;
 	fill: url(#titleGrad);
 	stroke: #2F7D0A;
-	stroke-width: 2.4px;
+	stroke-width: 2.3px;
 	stroke-linejoin: round;
 	paint-order: stroke fill;
 	filter: drop-shadow(0 1px 0 #2F7D0A) drop-shadow(0 2px 0 #1F5B05);
+}
+
+.cover-title-sub {
+	font-size: 28px;
 }
 
 .cover-year {

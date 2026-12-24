@@ -120,8 +120,8 @@ function updateHijriYear() {
     coverYearSvg.setAttribute('aria-label', `${year} H`);
   }
   document.title = name
-    ? `Selamat Idul Fitri ${year} H untuk ${name}`
-    : `Selamat Idul Fitri ${year} H`;
+    ? `Selamat Hari Raya Idul Fitri ${year} H untuk ${name}`
+    : `Selamat Hari Raya Idul Fitri ${year} H`;
 }
 
 function buildShareUrl(name) {
@@ -192,10 +192,10 @@ async function shareViaDevice() {
   const name = shareNameInput ? shareNameInput.value.trim() : '';
   const url = buildShareUrl(name);
   const year = getHijriYear();
-  const title = `Selamat Idul Fitri ${year} H`;
+  const title = `Selamat Hari Raya Idul Fitri ${year} H`;
   const text = name
     ? `Halo ${name}, ada kartu ucapan Idul Fitri ${year} H untukmu!`
-    : `Selamat Idul Fitri ${year} H, mohon maaf lahir dan batin.`;
+    : `Selamat Hari Raya Idul Fitri ${year} H, mohon maaf lahir dan batin.`;
 
   try {
     await navigator.share({ title, text, url });
